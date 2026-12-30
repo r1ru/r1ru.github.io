@@ -1,8 +1,8 @@
 import type { SiteConfig } from "@/types";
+import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
 import type { AstroExpressiveCodeOptions } from "astro-expressive-code";
 
 export const siteConfig: SiteConfig = {
-	author: "r1ru",
 	date: {
 		locale: "en-US",
 		options: {
@@ -11,7 +11,7 @@ export const siteConfig: SiteConfig = {
 			year: "numeric",
 		},
 	},
-	description: "Blogging about low-level programming and binary exploitation.",
+	description: "Low-level programming, binary exploitation, and formal verification.",
 	lang: "en-US",
 	ogLocale: "en_US",
 	sortPostsByUpdatedDate: false,
@@ -23,38 +23,15 @@ export const siteConfig: SiteConfig = {
 		github: "https://github.com/r1ru",
 		twitter: "https://x.com/ri5255",
 	},
-	comments: {
-		repo: "r1ru/r1ru.github.io",
-		repoId: "R_kgDOOWwjMg",
-		category: "Announcements",
-		categoryId: "DIC_kwDOOWwjMs4CpuXG",
-	},
-	analytics: {
-		googleAnalyticsId: "G-1BF9N4RCW7",
-	},
 };
 
-export const menuLinks: { path: string; title: string }[] = [
-	{
-		path: "/",
-		title: "Home",
-	},
-	{
-		path: "/posts/",
-		title: "Posts",
-	},
-	{
-		path: "/about/",
-		title: "About",
-	},
-];
-
 export const expressiveCodeOptions: AstroExpressiveCodeOptions = {
+	defaultProps: { showLineNumbers: true },
+	plugins: [pluginLineNumbers()],
 	styleOverrides: {
 		borderRadius: "4px",
 		codeBackground: ({ theme }) => (theme.type === "light" ? "#f0e9d6" : "#1a1715"),
-		codeFontFamily:
-			'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;',
+		codeFontFamily: "var(--font-mono)",
 		codeFontSize: "0.875rem",
 		codeLineHeight: "1.7142857rem",
 		codePaddingInline: "1rem",

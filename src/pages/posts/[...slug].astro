@@ -1,5 +1,5 @@
 ---
-import { getAllPosts, getPostRouteSlug } from "@/data/post";
+import { getAllPosts } from "@/data/post";
 import PostLayout from "@/layouts/BlogPost.astro";
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import { render } from "astro:content";
@@ -8,7 +8,7 @@ import { render } from "astro:content";
 export const getStaticPaths = (async () => {
 	const blogEntries = await getAllPosts();
 	return blogEntries.map((entry) => ({
-		params: { slug: getPostRouteSlug(entry) },
+		params: { slug: entry.id },
 		props: { entry },
 	}));
 }) satisfies GetStaticPaths;
@@ -16,6 +16,7 @@ export const getStaticPaths = (async () => {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { entry } = Astro.props;
+if (entry.data.externalUrl) return Astro.redirect(entry.data.externalUrl, 301);
 const { Content } = await render(entry);
 ---
 

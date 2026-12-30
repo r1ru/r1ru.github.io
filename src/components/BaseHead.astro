@@ -8,27 +8,27 @@ import newsreaderLatin from "@fontsource-variable/newsreader/files/newsreader-la
 
 type Props = SiteMeta;
 
-const {articleDate, description, ogImage, title} = Astro.props;
+const {articleDate, articleModified, description, lang = siteConfig.lang, noindex, ogImage, title} = Astro.props;
 
 const titleSeparator = "|";
 const siteTitle = `${title} ${titleSeparator} ${siteConfig.title}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const socialImageURL = ogImage ? absoluteUrl(ogImage, Astro.site) : undefined;
-
-const analytics = siteConfig.analytics;
-const gaId = analytics?.googleAnalyticsId;
-const goatcounter = analytics?.goatcounterUrl;
+const socialImageURL = noindex ? undefined : absoluteUrl(ogImage ?? "/og-image/site.png", Astro.site);
+const socialTitle = title === "Home" ? siteConfig.profile.name : title;
+const imageAlt = ogImage ? title : `${siteConfig.profile.name} — ${siteConfig.description}`;
 ---
 
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>{siteTitle}</title>
 
-<link href={canonicalURL} rel="canonical"/>
+{import.meta.env.PROD && <link rel="sitemap" href={withBase("/sitemap-index.xml")}/>}
+
+{noindex ? <meta content="noindex" name="robots"/> : <link href={canonicalURL} rel="canonical"/>}
 
 <meta content={siteTitle} name="title"/>
-<meta content={description} name="description"/>
-<meta content={siteConfig.author} name="author"/>
+{description && <meta content={description} name="description"/>}
+<meta content={siteConfig.profile.name} name="author"/>
 
 <link rel="preload" as="font" type="font/woff2" href={newsreaderLatin} crossorigin />
 
@@ -36,63 +36,36 @@ const goatcounter = analytics?.goatcounterUrl;
 <meta content="#f6f1e6" name="theme-color"/>
 
 <meta content={articleDate ? "article" : "website"} property="og:type"/>
-<meta content={title} property="og:title"/>
-<meta content={description} property="og:description"/>
+<meta content={socialTitle} property="og:title"/>
+{description && <meta content={description} property="og:description"/>}
 <meta content={canonicalURL} property="og:url"/>
 <meta content={siteConfig.title} property="og:site_name"/>
-<meta content={siteConfig.ogLocale} property="og:locale"/>
-{
-    socialImageURL && (
+<meta content={lang === "ja" || lang === "ja-JP" ? "ja_JP" : siteConfig.ogLocale} property="og:locale"/>
+{socialImageURL && (
     <>
         <meta content={socialImageURL} property="og:image"/>
+        <meta content={imageAlt} property="og:image:alt"/>
+        <meta content={imageAlt} name="twitter:image:alt"/>
         <meta content="1200" property="og:image:width"/>
         <meta content="630" property="og:image:height"/>
     </>
-        )
-    }
+)}
 {
     articleDate && (
     <>
-        <meta content={siteConfig.author} property="article:author"/>
+        <meta content={siteConfig.profile.name} property="article:author"/>
         <meta content={articleDate} property="article:published_time"/>
+        {articleModified && <meta content={articleModified} property="article:modified_time"/>}
     </>
         )
     }
 
-<meta content={socialImageURL ? "summary_large_image" : "summary"} property="twitter:card"/>
-<meta content={canonicalURL} property="twitter:url"/>
-<meta content={title} property="twitter:title"/>
-<meta content={description} property="twitter:description"/>
-{socialImageURL && <meta content={socialImageURL} property="twitter:image"/>}
-
-<link href={withBase("/sitemap-index.xml")} rel="sitemap"/>
+<meta content={socialImageURL ? "summary_large_image" : "summary"} name="twitter:card"/>
+<meta content={canonicalURL} name="twitter:url"/>
+<meta content={socialTitle} name="twitter:title"/>
+{description && <meta content={description} name="twitter:description"/>}
+{socialImageURL && <meta content={socialImageURL} name="twitter:image"/>}
 
 <link href={withBase("/rss.xml")} rel="alternate" title={siteConfig.title} type="application/rss+xml"/>
 
-{
-    siteConfig.webmentions && (
-    <>
-        <link href={siteConfig.webmentions.link} rel="webmention"/>
-        {siteConfig.webmentions.pingback && (
-                <link href={siteConfig.webmentions.pingback} rel="pingback"/>
-        )}
-    </>
-        )
-    }
-
 <meta content={Astro.generator} name="generator"/>
-{gaId && (
-    <>
-        <script is:inline type="text/partytown" async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
-        <script is:inline type="text/partytown" set:html={`
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', '${gaId}');
-`}></script>
-    </>
-)}
-{goatcounter && (
-    <script is:inline type="text/partytown" data-goatcounter={goatcounter}
-            async src="//gc.zgo.at/count.js"></script>
-)}
